@@ -1,0 +1,45 @@
+@model AsthroApp.Models.Pedido
+@{
+    ViewData["Title"] = "Detalle Pedido";
+}
+
+<h2>📦 Detalle Pedido #@Model.Id</h2>
+
+<h4>🧑‍🤝‍🧑 Cliente</h4>
+<p><strong>Nombre:</strong> @Model.Cliente?.Nombre</p>
+<p><strong>Documento:</strong> @Model.Cliente?.Documento</p>
+<p><strong>Teléfono:</strong> @Model.Cliente?.Telefono</p>
+<p><strong>Email:</strong> @Model.Cliente?.Email</p>
+
+<h4>📝 Pedido</h4>
+<p><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+<p><strong>Método de Pago:</strong> @Model.MetodoPago</p>
+<p><strong>Estado:</strong> @Model.Estado</p>
+<p><strong>Tipo de Entrega:</strong> @Model.TipoEntrega</p>
+
+<h4>📋 Productos</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var i in Model.Items)
+        {
+            <tr>
+                <td>@i.Producto?.Nombre</td>
+                <td>@i.Cantidad</td>
+                <td>@i.PrecioUnitario.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p style="text-align:right; font-size:1.2em;">
+    <strong>Total: </strong>@Model.Total.ToString("C")
+</p>
+
+<a class="btn btn-secondary" href="/Pedidos">⬅ Volver</a>

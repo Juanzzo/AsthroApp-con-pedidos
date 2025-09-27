@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>AsthroApp - @ViewData["Title"]</title>
+    <meta name="viewport" content="width=device-width" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1>AsthroApp</h1>
+            <nav>
+                <a href="/">Inicio</a> |
+                <a href="/Clientes">Clientes</a> |
+                <a href="/Productos">Productos</a> |
+                <a href="/Pedidos">Pedidos</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container content">
+        @if(TempData["Success"]!=null){
+            <div class="alert success">@TempData["Success"]</div>
+        }
+        @if(TempData["Error"]!=null){
+            <div class="alert error">@TempData["Error"]</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container">AsthroApp &copy; @DateTime.Now.Year</div>
+    </footer>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

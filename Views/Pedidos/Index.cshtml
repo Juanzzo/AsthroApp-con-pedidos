@@ -1,0 +1,95 @@
+@model IEnumerable<AsthroApp.Models.Pedido>
+@{
+    ViewData["Title"] = "Pedidos";
+}
+
+<h2>📋 Pedidos</h2>
+
+<p>
+    <a class="btn btn-primary" href="/Pedidos/Create">➕ Nuevo Pedido</a>
+</p>
+
+<form method="get" class="form-inline mb-3">
+    <input type="text" name="search" class="form-control mr-2"
+           placeholder="Buscar por cliente o ID"
+           value="@ViewContext.HttpContext.Request.Query["search"]" />
+    <button class="btn btn-secondary">🔍 Buscar</button>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Documento</th>
+            <th>Teléfono</th>
+            <th>Fecha</th>
+            <th>Método Pago</th>
+            <th>Estado</th>
+            <th>Tipo Entrega</th>
+            <th>Total</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Cliente?.Nombre</td>
+                <td>@p.Cliente?.Documento</td>
+                <td>@p.Cliente?.Telefono</td>
+                <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@p.MetodoPago</td>
+                <td>
+                    <select class="form-control estado-dropdown"
+                            data-id="@p.Id"
+                            style="background-color:@(p.Estado == "Pendiente" ? "#f8d7da" :
+                                                                                 p.Estado == "Pagado" ? "#d4edda" :
+                                                                                 p.Estado == "Cancelado" ? "#e2e3e5" :
+                                                                                 "#fff");">
+                    <option value="Pendiente" selected="@(p.Estado == "Pendiente" ? "selected" : null)">Pendiente</option>
+                    <option value="Pagado" selected="@(p.Estado == "Pagado" ? "selected" : null)">Pagado</option>
+                    <option value="Cancelado" selected="@(p.Estado == "Cancelado" ? "selected" : null)">Cancelado</option>
+                </select>
+            </td>
+            <td>@p.TipoEntrega</td>
+            <td>@p.Total.ToString("C")</td>
+            <td>
+                <a class="btn btn-sm btn-info" href="/Pedidos/Details/@p.Id">👁 Ver</a>
+                <a class="btn btn-sm btn-warning" href="/Pedidos/Edit/@p.Id">✏ Editar</a>
+                <a class="btn btn-sm btn-danger" href="/Pedidos/Delete/@p.Id">🗑 Eliminar</a>
+            </td>
+        </tr>
+                }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".estado-dropdown").forEach(select => {
+            select.addEventListener("change", function () {
+                const id = this.getAttribute("data-id");
+                const estado = this.value;
+
+                fetch(`/Pedidos/UpdateEstado`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: `id=${id}&estado=${estado}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        this.style.backgroundColor =
+                            estado === "Pendiente" ? "#f8d7da" :
+                            estado === "Pagado" ? "#d4edda" :
+                            estado === "Cancelado" ? "#e2e3e5" :
+                            "#fff";
+                    }
+                });
+            });
+        });
+    </script>
+}

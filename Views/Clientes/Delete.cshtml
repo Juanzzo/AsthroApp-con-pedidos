@@ -1,0 +1,10 @@
+@model AsthroApp.Models.Cliente
+@{
+    ViewData["Title"] = "Eliminar Cliente";
+}
+<h2>Eliminar Cliente</h2>
+<p>¿Confirma eliminar a <strong>@Model.Nombre</strong>?</p>
+<form method="post">
+    <button class="btn btn-danger" type="submit">Eliminar</button>
+    <a class="btn btn-ghost" href="/Clientes">Cancelar</a>
+</form>

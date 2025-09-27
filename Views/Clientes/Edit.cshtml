@@ -1,0 +1,13 @@
+@model AsthroApp.Models.Cliente
+@{
+    ViewData["Title"] = "Editar Cliente";
+}
+<h2>Editar Cliente</h2>
+<form method="post" class="form-row">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group"><label>Documento</label><input asp-for="Documento" /></div>
+    <div class="form-group"><label>Nombre</label><input asp-for="Nombre" /></div>
+    <div class="form-group"><label>Teléfono</label><input asp-for="Telefono" /></div>
+    <div class="form-group"><label>Email</label><input asp-for="Email" /></div>
+    <div><button class="btn btn-primary" type="submit">Guardar</button><a class="btn btn-ghost" href="/Clientes">Cancelar</a></div>
+</form>

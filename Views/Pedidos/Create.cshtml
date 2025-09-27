@@ -1,0 +1,210 @@
+@{
+    ViewData["Title"] = "Crear Pedido";
+    var clientes = ViewBag.Clientes as List<AsthroApp.Models.Cliente> ?? new List<AsthroApp.Models.Cliente>();
+    var productos = ViewBag.Productos as List<AsthroApp.Models.Producto> ?? new List<AsthroApp.Models.Producto>();
+}
+<h2>Crear Pedido</h2>
+<div asp-validation-summary="All" class="text-danger"></div>
+
+
+<form id="pedidoForm" method="post" asp-action="Create" asp-controller="Pedidos">
+    <div class="form-row">
+        <div class="form-group">
+            <label>Buscar cliente por nombre o documento</label>
+            <input type="text" id="buscarCliente" placeholder="Escribe nombre o documento..." />
+            <select id="clienteSelect" name="ClienteId" style="width:100%; margin-top:8px;">
+                <option value="">-- Seleccionar cliente --</option>
+                @foreach (var c in clientes)
+                {
+                    <option value="@c.Id">@c.Nombre (@c.Documento)</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Método de pago</label>
+            <select name="MetodoPago">
+                <option>Efectivo</option>
+                <option>Tarjeta</option>
+                <option>Transferencia</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Tipo entrega</label>
+            <select name="TipoEntrega">
+                <option>Recogida</option>
+                <option>Domicilio</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Estado</label>
+            <select name="Estado" required>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Cancelado">Cancelado</option>
+            </select>
+        </div>
+    </div>
+
+    <hr />
+    <h4>Productos</h4>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Buscar producto</label>
+            <input type="text" id="buscarProducto" placeholder="Nombre o id..." />
+            <select id="productoSelect" style="width:100%; margin-top:8px;">
+                <option value="">-- Seleccionar producto --</option>
+                @foreach (var p in productos)
+                {
+                    <option value="@p.Id" data-precio="@p.Precio" data-stock="@p.Stock">@p.Nombre (@p.Stock)</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" id="cantidad" class="qty" value="1" min="1" />
+        </div>
+        <div class="form-group" style="align-self:end;">
+            <button type="button" id="agregarProducto" class="btn btn-primary">Agregar</button>
+        </div>
+    </div>
+
+    <table id="tablaItems" style="margin-top:12px;" class="table">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cant</th>
+                <th>Precio</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div style="text-align:right; margin-top:12px;">
+        <strong>Total: </strong><span id="total">$0</span>
+    </div>
+
+    <!-- Contenedor oculto para inputs dinámicos -->
+    <div id="hiddenInputs"></div>
+
+    <div style="margin-top:12px;">
+        <button class="btn btn-primary" type="submit">Crear Pedido</button>
+        <a class="btn btn-ghost" href="/Pedidos">Cancelar</a>
+    </div>
+</form>
+
+<script>
+    $(function () {
+        // Agregar producto a la lista
+        $('#agregarProducto').on('click', function () {
+            var sel = $('#productoSelect option:selected');
+            var pid = sel.val();
+            if (!pid) return alert('Seleccione un producto');
+            var nombre = sel.text();
+            var precio = parseFloat(sel.data('precio') || 0);
+            var stock = parseInt(sel.data('stock') || 0);
+            var qty = parseInt($('#cantidad').val() || 1);
+            if (qty <= 0) return alert('Cantidad inválida');
+            if (qty > stock) return alert('Stock insuficiente (stock=' + stock + ')');
+
+            var row = $('#tablaItems tbody').find('tr[data-pid="' + pid + '"]');
+            if (row.length) {
+                var inputQty = row.find('input[name="cantidad"]');
+                var newQty = parseInt(inputQty.val()) + qty;
+                inputQty.val(newQty);
+                row.find('.subtotal').text((newQty * precio).toFixed(2));
+            } else {
+                var tr = $('<tr data-pid="' + pid + '">\
+                    <td>' + nombre + '</td>\
+                    <td><input name="cantidad" type="number" value="' + qty + '" class="qty" /></td>\
+                    <td class="precio">' + precio.toFixed(2) + '</td>\
+                    <td class="subtotal">' + (qty * precio).toFixed(2) + '</td>\
+                    <td><button type="button" class="btn btn-danger quitar">Eliminar</button></td>\
+                    <input type="hidden" name="productoId" value="' + pid + '" />\
+                </tr>');
+                $('#tablaItems tbody').append(tr);
+            }
+            recalcular();
+        });
+
+        // quitar producto
+        $(document).on('click', '.quitar', function () {
+            $(this).closest('tr').remove();
+            recalcular();
+        });
+
+        // cambio de cantidad recalcula
+        $(document).on('change', 'input[name="cantidad"]', function () {
+            var tr = $(this).closest('tr');
+            var precio = parseFloat(tr.find('.precio').text());
+            var qty = parseInt($(this).val());
+            tr.find('.subtotal').text((precio * qty).toFixed(2));
+            recalcular();
+        });
+
+        function recalcular() {
+            var total = 0;
+            $('#tablaItems tbody tr').each(function () {
+                total += parseFloat($(this).find('.subtotal').text());
+            });
+            $('#total').text('$' + total.toFixed(2));
+        }
+
+        // Submit del form
+        $('#pedidoForm').on('submit', function (e) {
+            var clienteId = $('#clienteSelect').val();
+            if (!clienteId) {
+                e.preventDefault();
+                return alert('Seleccione el cliente');
+            }
+
+            var productoIds = [];
+            var cantidades = [];
+            $('#tablaItems tbody tr').each(function () {
+                productoIds.push($(this).find('input[name="productoId"]').val());
+                cantidades.push($(this).find('input[name="cantidad"]').val());
+            });
+            if (productoIds.length == 0) {
+                e.preventDefault();
+                return alert('Agregue productos');
+            }
+
+            // limpiar contenedor oculto
+            $('#hiddenInputs').empty();
+            productoIds.forEach(function (id) {
+                $('#hiddenInputs').append('<input type="hidden" name="productoId" value="' + id + '"/>');
+            });
+            cantidades.forEach(function (c) {
+                $('#hiddenInputs').append('<input type="hidden" name="cantidad" value="' + c + '"/>');
+            });
+        });
+
+        // Buscar clientes
+        $('#buscarCliente').on('keyup', function () {
+            var q = $(this).val();
+            if (q.length < 2) return;
+            $.get('/Pedidos/BuscarCliente', { q: q }, function (data) {
+                $('#clienteSelect').empty().append('<option value="">-- Seleccionar cliente --</option>');
+                data.forEach(function (c) {
+                    $('#clienteSelect').append('<option value="' + c.id + '">' + c.nombre + ' (' + c.documento + ')</option>');
+                });
+            });
+        });
+
+        // Buscar productos
+        $('#buscarProducto').on('keyup', function () {
+            var q = $(this).val();
+            if (q.length < 2) return;
+            $.get('/Pedidos/BuscarProducto', { q: q }, function (data) {
+                $('#productoSelect').empty().append('<option value="">-- Seleccionar producto --</option>');
+                data.forEach(function (p) {
+                    $('#productoSelect').append('<option value="' + p.id + '" data-precio="' + p.precio + '" data-stock="' + p.stock + '">' + p.nombre + ' (' + p.stock + ')</option>');
+                });
+            });
+        });
+    });
+</script>

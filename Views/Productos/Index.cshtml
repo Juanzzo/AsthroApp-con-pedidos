@@ -1,0 +1,23 @@
+@model IEnumerable<AsthroApp.Models.Producto>
+@{
+    ViewData["Title"] = "Productos";
+}
+<h2>Productos</h2>
+<p><a class="btn btn-primary" href="/Productos/Create">➕ Nuevo Producto</a></p>
+<form method="get" class="form-row">
+    <input type="text" name="search" placeholder="Buscar por nombre o id" value="@ViewContext.HttpContext.Request.Query["search"]" />
+    <button class="btn btn-ghost">Buscar</button>
+</form>
+<table>
+    <thead><tr><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+    <tbody>
+        @foreach(var p in Model){
+            <tr><td>@p.Nombre</td><td>@p.Precio.ToString("C")</td><td>@p.Stock</td>
+            <td>
+                <a class="btn" href="/Productos/Edit/@p.Id">Editar</a>
+                <a class="btn btn-ghost" href="/Productos/Details/@p.Id">Ver</a>
+                <a class="btn btn-danger" href="/Productos/Delete/@p.Id">Eliminar</a>
+            </td></tr>
+        }
+    </tbody>
+</table>

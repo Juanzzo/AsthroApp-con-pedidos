@@ -1,0 +1,31 @@
+@model IEnumerable<AsthroApp.Models.Cliente>
+@{
+    ViewData["Title"] = "Clientes";
+    var total = ViewBag.Total ?? 0;
+}
+<h2>Clientes <small>(@total)</small></h2>
+<p>
+    <a class="btn btn-primary" href="/Clientes/Create">➕ Nuevo Cliente</a>
+</p>
+<form method="get" class="form-row">
+    <input type="text" name="search" placeholder="Buscar por nombre o documento" value="@ViewContext.HttpContext.Request.Query["search"]" />
+    <button class="btn btn-ghost">Buscar</button>
+</form>
+<table>
+    <thead><tr><th>Documento</th><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr></thead>
+    <tbody>
+        @foreach(var c in Model){
+            <tr>
+                <td>@c.Documento</td>
+                <td>@c.Nombre</td>
+                <td>@c.Telefono</td>
+                <td>@c.Email</td>
+                <td>
+                    <a class="btn btn-ghost" href="/Clientes/Details/@c.Id">Ver</a>
+                    <a class="btn" href="/Clientes/Edit/@c.Id">Editar</a>
+                    <a class="btn btn-danger" href="/Clientes/Delete/@c.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

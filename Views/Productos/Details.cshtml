@@ -1,0 +1,12 @@
+@model AsthroApp.Models.Producto
+@{
+    ViewData["Title"] = "Detalle Producto";
+}
+<h2>Detalle Producto</h2>
+<div>
+    <p><strong>Nombre:</strong> @Model.Nombre</p>
+    <p><strong>Descripción:</strong> @Model.Descripcion</p>
+    <p><strong>Precio:</strong> @Model.Precio.ToString("C")</p>
+    <p><strong>Stock:</strong> @Model.Stock</p>
+</div>
+<a class="btn btn-ghost" href="/Productos">Volver</a>
